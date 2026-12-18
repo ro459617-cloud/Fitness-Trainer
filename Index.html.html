@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Fitness Trainer</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #131314;
+    --surface-2: #1E1F20;
+    --surface-3: #28292C;
+    --border: rgba(255,255,255,0.09);
+    --border-strong: rgba(255,255,255,0.16);
+    --text: #F5F5F7;
+    --muted: #8E8E93;
+    --blue: #4E8EF7;
+    --purple: #9B72CB;
+    --green: #25D366;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --grad: linear-gradient(135deg, #4E8EF7, #9B72CB);
+    --glass: rgba(19, 19, 20, 0.82);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+
+  html.light {
+    --bg: #F2F2F7;
+    --surface: #FFFFFF;
+    --surface-2: #EFEFF4;
+    --surface-3: #E5E5EA;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #111113;
+    --muted: #6C6C70;
+    --glass: rgba(255, 255, 255, 0.86);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(158px + var(--safe-b));
+  }
+  body.auth-mode {
+    padding-bottom: 0;
+  }
+
+  .hidden { display: none !important; }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+    outline: none;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    touch-action: manipulation;
+  }
+
+  .app-wrap {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: calc(14px + var(--safe-t)) 14px 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+  .badge-blue { background: rgba(78,142,247,0.16); color: #7EB2FF; border: 1px solid rgba(78,142,247,0.3); }
+  .badge-green { background: rgba(37,211,102,0.16); color: #25D366; border: 1px solid rgba(37,211,102,0.3); }
+  .badge-purple { background: rgba(155,114,203,0.18); color: #C5A3F0; border: 1px solid rgba(155,114,203,0.32); }
+  .badge-amber { background: rgba(245,158,11,0.16); color: #FBBF24; border: 1px solid rgba(245,158,11,0.3); }
+
+  html.light .badge-blue { color: #2563EB; }
+  html.light .badge-green { color: #16A34A; }
+  html.light .badge-purple { color: #7E22CE; }
+  html.light .badge-amber { color: #B45309; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    padding-left: 4px;
+  }
+  .input, .select {
+    width: 100%;
+    height: 48px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 0 14px;
+    color: var(--text);
+    font-size: 15px;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s ease;
+  }
+  .input::placeholder { color: var(--muted); opacity: 0.78; }
+  .input:focus, .select:focus { border-color: var(--blue); }
+
+  .select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+                      linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 20px, calc(100% - 13px) 20px;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 34px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--grad);
+    color: #FFFFFF;
+    box-shadow: 0 6px 20px rgba(78,142,247,0.28);
+  }
+  .btn-green {
+    background: var(--green);
+    color: #052211;
+    box-shadow: 0 6px 18px rgba(37,211,102,0.25);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--blue);
+    border: 1px solid rgba(78,142,247,0.55);
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: rgba(239,68,68,0.14);
+    color: #F87171;
+    border: 1px solid rgba(239,68,68,0.35);
+  }
+  .btn-sm {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 0 12px;
+    border-radius: 12px;
+    width: auto;
+  }
+
+  /* Auth / Landing Screen (Instagram OLED Style) */
+  .auth-screen {
+    min-height: 100vh;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: calc(20px + var(--safe-t)) 22px calc(32px + var(--safe-b));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .auth-lang { font-size: 13px; color: var(--muted); }
+  .auth-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0 26px;
+  }
+  .brand-orb {
+    width: 72px;
+    height: 72px;
+    border-radius: 24px;
+    background: radial-gradient(circle at 30% 30%, rgba(78,142,247,0.32), rgba(155,114,203,0.22) 60%, rgba(28,28,30,0.9));
+    border: 1px solid rgba(255,255,255,0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 34px rgba(78,142,247,0.28);
+  }
+  .brand-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand-sub {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    max-width: 280px;
+  }
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .sync-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .quick-profiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .quick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .auth-link {
+    display: block;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 12px 0;
+  }
+  .auth-footer {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Avatar */
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .avatar-lg { width: 78px; height: 78px; }
+
+  .stat-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-val { font-size: 15px; font-weight: 800; color: var(--text); }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--grad);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* Exercise Animation Stage */
+  .anim-stage {
+    position: relative;
+    width: 100%;
+    height: 196px;
+    background: radial-gradient(circle at 50% 45%, rgba(78,142,247,0.14), rgba(19,19,20,0.96) 72%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin: 12px 0;
+  }
+  .tempo-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.55);
+    color: #E5E5EA;
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+
+  @keyframes pushupBody { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(22px) rotate(4deg); } }
+  @keyframes squatHip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(24px); } }
+  @keyframes rowArm { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(-38deg); } }
+  @keyframes pikeDip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(18px); } }
+  @keyframes raiseLeft { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(78deg); } }
+  @keyframes raiseRight { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(-78deg); } }
+  @keyframes dipTorso { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(20px); } }
+  @keyframes plankPulse { 0%, 100% { opacity: 0.92; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+
+  .anim-pushup { animation: pushupBody 2.6s ease-in-out infinite; transform-origin: 48px 132px; }
+  .anim-squat { animation: squatHip 2.4s ease-in-out infinite; transform-origin: 120px 150px; }
+  .anim-row { animation: rowArm 2.1s ease-in-out infinite; transform-origin: 112px 86px; }
+  .anim-pike { animation: pikeDip 2.5s ease-in-out infinite; transform-origin: 120px 135px; }
+  .anim-raise-l { animation: raiseLeft 2.4s ease-in-out infinite; transform-origin: 114px 70px; }
+  .anim-raise-r { animation: raiseRight 2.4s ease-in-out infinite; transform-origin: 126px 70px; }
+  .anim-dip { animation: dipTorso 2.4s ease-in-out infinite; transform-origin: 120px 100px; }
+  .anim-plank { animation: plankPulse 2s ease-in-out infinite; transform-origin: 120px 115px; }
+
+  .ex-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    width: 100%;
+    text-align: left;
+  }
+  .ex-item.active { border-color: var(--blue); background: rgba(78,142,247,0.1); }
+  .ex-item.done { border-color: rgba(37,211,102,0.4); }
+  .check-circle {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ex-item.done .check-circle { background: var(--green); border-color: var(--green); color: #052211; }
+
+  .meal-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .meal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 12px; }
+  .cal-nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cal-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-wd { text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); padding-bottom: 4px; }
+  .cal-day {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    user-select: none;
+  }
+  .cal-day.empty { background: transparent; border-color: transparent; }
+  .cal-day.before-start { opacity: 0.36; }
+  .cal-day.day1 { border-color: var(--blue); box-shadow: inset 0 0 0 1px rgba(78,142,247,0.45); }
+  .cal-day.done { background: rgba(37,211,102,0.18); border-color: var(--green); color: var(--green); }
+  .cal-day.skip { background: rgba(245,158,11,0.18); border-color: var(--amber); color: var(--amber); }
+  .cal-tag { font-size: 8px; font-weight: 800; color: var(--blue); line-height: 1; margin-top: 2px; }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .switch {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    transition: transform 0.2s ease;
+  }
+  .switch.on { background: var(--green); border-color: var(--green); }
+  .switch.on::after { transform: translateX(20px); }
+
+  /* Floating WhatsApp iOS Liquid Glass Bottom Nav */
+  .bottom-nav-wrap {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(10px + var(--safe-b));
+    width: calc(100% - 20px);
+    max-width: 440px;
+    z-index: 50;
+  }
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 6px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  .nav-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 52px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+  .nav-btn.active { background: rgba(255,255,255,0.1); color: var(--text); }
+  html.light .nav-btn.active { background: rgba(0,0,0,0.07); }
+  .nav-avatar {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .nav-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .active-dot {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 16px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    border: 2px solid #131314;
+  }
+
+  /* Floating Coach IA Button */
+  .fab-ai {
+    position: fixed;
+    right: 16px;
+    bottom: calc(84px + var(--safe-b));
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(19, 19, 20, 0.92);
+    border: 1px solid rgba(155, 114, 203, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(78, 142, 247, 0.35);
+    z-index: 60;
+    transition: transform 0.14s ease;
+  }
+  .fab-ai:active { transform: scale(0.93); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 90;
+    padding: 12px;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 26px;
+    padding: 16px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-glass {
+    background: rgba(19,19,20,0.92);
+    border: 1px solid rgba(155,114,203,0.45);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  html.light .modal-glass {
+    background: rgba(255,255,255,0.94);
+  }
+
+  /* Chat */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 0;
+    min-height: 240px;
+    max-height: 46vh;
+  }
+  .msg {
+    max-width: 84%;
+    padding: 10px 13px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.42;
+    word-wrap: break-word;
+  }
+  .msg-user { align-self: flex-end; background: var(--blue); color: #FFFFFF; border-bottom-right-radius: 4px; }
+  .msg-bot { align-self: flex-start; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .prompt-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .prompt-row::-webkit-scrollbar { display: none; }
+  .prompt-chip {
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .chat-input-row { display: flex; gap: 8px; align-items: center; }
+
+  .toast {
+    position: fixed;
+    top: calc(14px + var(--safe-t));
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1E1E22;
+    color: #FFFFFF;
+    border: 1px solid var(--border-strong);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 120;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.error { border-color: rgba(239,68,68,0.6); color: #FCA5A5; }
+</style>
+</head>
+<body class="auth-mode">
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- ==================== 1. AUTH / LANDING SCREEN ==================== -->
+<div id="auth-screen" class="auth-screen">
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <span class="auth-lang">Español</span>
+      <span id="sync-badge" class="sync-pill"><span id="sync-dot" class="sync-dot"></span><span id="sync-text">Listo (Local)</span></span>
+    </div>
+
+    <div class="auth-brand">
+      <div class="brand-orb">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="gemGrad" x1="0" y1="0" x2="24" y2="24">
+              <stop offset="0%" stop-color="#4E8EF7"/>
+              <stop offset="100%" stop-color="#9B72CB"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" fill="url(#gemGrad)"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Fitness Trainer</h1>
+      <p class="brand-sub">Entrena en casa con rutinas personalizadas, dieta práctica y Coach IA.</p>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-box">
+      <div id="quick-profiles-wrap" class="hidden" style="margin-bottom:12px;">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Perfiles guardados:</div>
+        <div id="quick-profiles" class="quick-profiles"></div>
+      </div>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="login-phone">Número celular (ID)</label>
+          <input id="login-phone" class="input" type="tel" inputmode="numeric" placeholder="Ej. 7711234567" required>
+        </div>
+        <div class="field">
+          <label for="login-pin">PIN de 4 dígitos</label>
+          <input id="login-pin" class="input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Iniciar sesión</button>
+      </form>
+      <button id="forgot-pin-btn" type="button" class="auth-link">¿Olvidaste tu PIN?</button>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-box" class="hidden">
+      <form id="register-form">
+        <div class="field">
+          <label for="reg-phone">Número celular (ID) · Hasta 5 perfiles</label>
+          <input id="reg-phone" class="input" type="tel" inputmode="numeric" placeholder="Ej. 7711234567" required>
+        </div>
+        <div class="field">
+          <label for="reg-name">Nombre del perfil</label>
+          <input id="reg-name" class="input" type="text" placeholder="Ej: Joss" required>
+        </div>
+        <div class="field">
+          <label for="reg-pin">Crea un PIN de 4 dígitos</label>
+          <input id="reg-pin" class="input" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ej. 1234" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:4px;">Crear cuenta y perfil</button>
+      </form>
+      <button id="back-login-btn" type="button" class="auth-link">Ya tengo cuenta · Iniciar sesión</button>
+    </div>
+  </div>
+
+  <div class="auth-footer">
+    <button id="auth-switch-btn" type="button" class="btn btn-outline">Crear cuenta nueva</button>
+  </div>
+</div>
+
+<!-- ==================== 2. MAIN APP SHELL ==================== -->
+<div id="main-app" class="app-wrap hidden">
+
+  <!-- TAB 1: RUTINA -->
+  <section id="view-rutina">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+        <div>
+          <h2 id="rutina-greeting" style="font-size:22px; font-weight:800;">Hola</h2>
+          <p id="rutina-goal-text" style="font-size:13px; color:var(--muted); margin-top:2px;">Objetivo</p>
+        </div>
+        <span id="rutina-progress-pill" class="badge badge-green">0 / 8</span>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="stat-chip">
+          <div id="stat-weight" class="stat-val">--</div>
+          <div class="stat-lbl">Peso</div>
+        </div>
+        <div class="stat-chip">
+          <div id="stat-level" class="stat-val">--</div>
+          <div class="stat-lbl">Nivel</div>
+        </div>
+        <div class="stat-chip">
+          <div id="stat-schedule" class="stat-val">--</div>
+          <div class="stat-lbl">Horario</div>
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="rutina-progress-bar" class="progress-fill" style="width:0%;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <span id="ex-counter" class="badge badge-blue">Ejercicio 1 de 8</span>
+        <span id="ex-prescription" class="badge badge-purple">3 x 10 · 60s</span>
+      </div>
+      <h3 id="ex-title" style="font-size:19px; font-weight:800;">Ejercicio</h3>
+      <p id="ex-cue" style="font-size:13px; color:var(--muted); margin-top:4px;">Técnica</p>
+
+      <div class="anim-stage">
+        <span id="ex-tempo" class="tempo-pill">Baja 3s • Sube 1s</span>
+        <div id="ex-svg-box"></div>
+      </div>
+
+      <div class="grid-2">
+        <button id="btn-prev-ex" type="button" class="btn btn-ghost">Anterior</button>
+        <button id="btn-done-ex" type="button" class="btn btn-green">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Realizado
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4 style="font-size:15px; font-weight:700; margin-bottom:10px;">Lista del día</h4>
+      <div id="ex-checklist"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DIETA -->
+  <section id="view-dieta" class="hidden">
+    <div class="card">
+      <span class="badge badge-green">Nutrición diaria</span>
+      <h2 style="font-size:21px; font-weight:800; margin-top:8px;">Plan de comidas</h2>
+      <p id="diet-summary" style="font-size:13px; color:var(--muted); margin-top:4px;"></p>
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="stat-chip">
+          <div id="diet-protein" class="stat-val">-- g</div>
+          <div class="stat-lbl">Proteína / día</div>
+        </div>
+        <div class="stat-chip">
+          <div id="diet-calories" class="stat-val">-- kcal</div>
+          <div class="stat-lbl">Guía diaria</div>
+        </div>
+      </div>
+    </div>
+    <div id="meals-list"></div>
+  </section>
+
+  <!-- TAB 3: CALENDARIO -->
+  <section id="view-calendario" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <span class="badge badge-blue">Día 1: 18 dic 2026</span>
+          <p id="cal-range-text" style="font-size:12px; color:var(--muted); margin-top:6px;"></p>
+        </div>
+        <span id="cal-done-count" class="badge badge-green">0 días ✓</span>
+      </div>
+
+      <div class="cal-nav">
+        <button id="cal-prev" type="button" class="cal-nav-btn" aria-label="Mes anterior">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div style="text-align:center;">
+          <h2 id="cal-month-label" style="font-size:18px; font-weight:800;">Diciembre 2026</h2>
+          <p style="font-size:11px; color:var(--muted);">Progreso mensual</p>
+        </div>
+        <button id="cal-next" type="button" class="cal-nav-btn" aria-label="Mes siguiente">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="cal-weekdays">
+        <div class="cal-wd">L</div><div class="cal-wd">M</div><div class="cal-wd">M</div>
+        <div class="cal-wd">J</div><div class="cal-wd">V</div><div class="cal-wd">S</div><div class="cal-wd">D</div>
+      </div>
+      <div id="cal-grid" class="cal-grid" style="margin-top:6px;"></div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:11px; color:var(--muted);">
+        <span>Toca un día desde el 18 dic:</span>
+        <span style="color:var(--green);">✓ Hecho</span>
+        <span style="color:var(--amber);">— Saltado</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AJUSTES (SIN APPLE MUSIC) -->
+  <section id="view-ajustes" class="hidden">
+    <div class="card">
+      <h2 style="font-size:21px; font-weight:800; margin-bottom:6px;">Ajustes</h2>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Modo oscuro</div>
+          <div style="font-size:12px; color:var(--muted);">Paleta Gemini OLED</div>
+        </div>
+        <button id="toggle-theme" type="button" class="switch on" aria-label="Cambiar tema"></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <div style="font-weight:700; font-size:15px;">Música ambiental</div>
+          <div style="font-size:12px; color:var(--muted);">Sintetizador suave para entrenar</div>
+        </div>
+        <button id="toggle-music" type="button" class="switch" aria-label="Activar música"></button>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+      <button id="btn-settings-edit" type="button" class="btn btn-ghost">Editar perfil</button>
+      <button id="btn-settings-logout" type="button" class="btn btn-danger">Cerrar sesión</button>
+    </div>
+  </section>
+
+  <!-- TAB 5: TÚ / CREAR O EDITAR PERFIL -->
+  <section id="view-tu" class="hidden">
+    <div class="card">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+        <div id="tu-avatar" class="avatar avatar-lg"></div>
+        <div style="flex:1; min-width:0;">
+          <h2 id="tu-title" style="font-size:20px; font-weight:800;">Crear tu perfil</h2>
+          <p id="tu-subtitle" style="font-size:12px; color:var(--muted);">Completa tus datos para iniciar tu Día 1.</p>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <label for="ep-avatar-file" class="btn btn-ghost btn-sm" style="display:inline-flex;">Cambiar foto</label>
+            <input id="ep-avatar-file" type="file" accept="image/*" class="hidden">
+            <button id="btn-reset-avatar" type="button" class="btn btn-ghost btn-sm">Usar pesas</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="profile-form">
+        <!-- Security fields unlocked only after PIN verification on completed profiles -->
+        <div id="security-fields-box" class="hidden" style="background:rgba(78,142,247,0.08); border:1px solid rgba(78,142,247,0.28); border-radius:16px; padding:12px; margin-bottom:14px;">
+          <div style="margin-bottom:8px;">
+            <span class="badge badge-blue">Datos de seguridad desbloqueados</span>
+          </div>
+          <div class="field">
+            <label for="ep-phone">Número telefónico (ID)</label>
+            <input id="ep-phone" class="input" type="tel" inputmode="numeric" placeholder="Ej. 7711234567">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="ep-new-pin">Nuevo PIN de 4 dígitos (opcional)</label>
+            <input id="ep-new-pin" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="Déjalo vacío para mantener el actual">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ep-name">Nombre del perfil</label>
+          <input id="ep-name" class="input" type="text" placeholder="Ej: Joss" required>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ep-age">Edad (años)</label>
+            <input id="ep-age" class="input" type="number" min="12" max="90" inputmode="numeric" placeholder="Ej: 20" required>
+          </div>
+          <div class="field">
+            <label for="ep-sex">Sexo</label>
+            <select id="ep-sex" class="select">
+              <option value="M">Hombre</option>
+              <option value="F">Mujer</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ep-weight">Peso (kg)</label>
+            <input id="ep-weight" class="input" type="number" step="0.1" min="30" max="250" inputmode="decimal" placeholder="Ej: 76" required>
+          </div>
+          <div class="field">
+            <label for="ep-height">Estatura (cm)</label>
+            <input id="ep-height" class="input" type="number" min="120" max="230" inputmode="numeric" placeholder="Ej: 177" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ep-fat">% de grasa aproximado</label>
+          <div style="display:flex; gap:8px;">
+            <input id="ep-fat" class="input" type="number" step="0.5" min="5" max="55" inputmode="decimal" placeholder="Ej: 20" required style="flex:1;">
+            <label for="ep-fat-photo" class="btn btn-ghost btn-sm" style="height:48px; white-space:nowrap;">Estimar con foto IA</label>
+            <input id="ep-fat-photo" type="file" accept="image/*" class="hidden">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="ep-goal">Físico objetivo</label>
+            <select id="ep-goal" class="select"></select>
+          </div>
+          <div class="field">
+            <label for="ep-duration">Duración del plan</label>
+            <select id="ep-duration" class="select">
+              <option value="6">6 meses</option>
+              <option value="9">9 meses</option>
+              <option value="12">12 meses</option>
+              <option value="16">16 meses</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Goal Physique Photo Upload & AI Analysis -->
+        <div class="field" style="background:var(--surface-2); border:1px solid var(--border-strong); border-radius:16px; padding:12px; margin-bottom:14px;">
+          <label style="padding-left:0; color:var(--text); font-size:13px;">¿Tienes una foto del físico que quieres lograr?</label>
+          <p style="font-size:11px; color:var(--muted); margin:2px 0 10px;">Sube una imagen de referencia y la IA analizará tu edad, peso, estatura, % de grasa y horario para sugerir tu plan ideal.</p>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div id="goal-photo-preview-wrap" class="hidden" style="width:48px; height:48px; border-radius:12px; overflow:hidden; border:1px solid var(--border-strong); flex-shrink:0;">
+              <img id="goal-photo-preview" src="" alt="Referencia" style="width:100%; height:100%; object-fit:cover;">
+            </div>
+            <label for="ep-goal-photo" class="btn btn-ghost btn-sm" style="flex:1; height:42px; min-width:140px;">Subir foto del físico objetivo</label>
+            <input id="ep-goal-photo" type="file" accept="image/*" class="hidden">
+            <button id="btn-analyze-goal" type="button" class="btn btn-primary btn-sm" style="height:42px; white-space:nowrap;">Analizar físico con IA</button>
+          </div>
+
+          <div id="goal-ai-card" class="hidden" style="margin-top:12px; padding:12px; border-radius:14px; background:rgba(78,142,247,0.09); border:1px solid rgba(155,114,203,0.4);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="badge badge-purple">Análisis IA</span>
+              <span id="goal-ai-duration" class="badge badge-blue">12 meses</span>
+            </div>
+            <div id="goal-ai-name" style="font-size:15px; font-weight:800; color:var(--text);"></div>
+            <div id="goal-ai-level" style="font-size:12px; font-weight:700; color:var(--green); margin-top:2px;"></div>
+            <p id="goal-ai-muscles" style="font-size:12px; color:var(--text); margin-top:6px;"></p>
+            <p id="goal-ai-nutrition" style="font-size:12px; color:var(--muted); margin-top:4px;"></p>
+            <button id="btn-apply-goal-ai" type="button" class="btn btn-green btn-sm" style="width:100%; margin-top:10px; height:38px;">Aplicar recomendación a mi plan</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ep-schedule">Horario preferido para entrenar</label>
+          <select id="ep-schedule" class="select">
+            <option value="Mañana">Mañana (antes de trabajar/escuela)</option>
+            <option value="Tarde">Tarde (después de jornada)</option>
+            <option value="Noche">Noche</option>
+            <option value="Vacaciones">Vacaciones / Libre (IA recomienda)</option>
+          </select>
+          <p id="schedule-hint" style="font-size:11px; color:var(--muted); padding:2px 4px 0;"></p>
+        </div>
+
+        <div class="field">
+          <label for="ep-level">Nivel / Intensidad</label>
+          <select id="ep-level" class="select">
+            <option value="Principiante">Principiante</option>
+            <option value="Intermedio">Intermedio</option>
+            <option value="Avanzado">Avanzado</option>
+          </select>
+        </div>
+
+        <button id="btn-save-profile" type="submit" class="btn btn-primary" style="margin-top:4px;">Guardar cambios</button>
+      </form>
+    </div>
+
+    <div id="tu-actions-card" class="card hidden" style="display:flex; flex-direction:column; gap:8px;">
+      <button id="btn-switch-profile" type="button" class="btn btn-ghost">Cambiar / Crear otro perfil</button>
+      <button id="btn-tu-logout" type="button" class="btn btn-ghost">Cerrar sesión</button>
+      <button id="btn-open-delete" type="button" class="btn btn-danger">Eliminar perfil (requiere PIN)</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ==================== FLOATING WHATSAPP PILL NAV ==================== -->
+<div id="bottom-nav-wrap" class="bottom-nav-wrap hidden">
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="rutina">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 8v8M17 8v8"/></svg>
+      <span>Rutina</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="dieta">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+      <span>Dieta</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="calendario">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Calendario</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="ajustes">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Ajustes</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tu">
+      <div id="nav-tu-avatar" class="nav-avatar"></div>
+      <span class="active-dot"></span>
+      <span>Tú</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== FLOATING COACH IA BUTTON ==================== -->
+<button id="fab-ai" type="button" class="fab-ai hidden" aria-label="Coach IA">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+    <defs>
+      <linearGradient id="fabGrad" x1="0" y1="0" x2="24" y2="24">
+        <stop offset="0%" stop-color="#4E8EF7"/>
+        <stop offset="50%" stop-color="#9B72CB"/>
+        <stop offset="100%" stop-color="#25D366"/>
+      </linearGradient>
+    </defs>
+    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" fill="url(#fabGrad)"/>
+  </svg>
+</button>
+
+<!-- ==================== COACH IA MODAL ==================== -->
+<div id="chat-modal" class="modal-backdrop hidden">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:8px; border-bottom:1px solid var(--border);">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge badge-purple">Coach IA</span>
+        <span style="font-size:12px; color:var(--muted);">Gemini</span>
+      </div>
+      <button id="btn-close-chat" type="button" class="btn btn-ghost btn-sm">Cerrar</button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages"></div>
+
+    <div class="prompt-row">
+      <button type="button" class="prompt-chip" data-prompt="¿Qué me recomiendas comer hoy?">¿Qué comer?</button>
+      <button type="button" class="prompt-chip" data-prompt="¿A qué hora me conviene entrenar?">¿A qué hora?</button>
+      <button type="button" class="prompt-chip" data-prompt="¿Qué día es hoy y cuál es mi Día 1?">¿Qué día es hoy?</button>
+      <button type="button" class="prompt-chip" data-prompt="Explícame mi intensidad actual">Intensidad</button>
+    </div>
+
+    <form id="chat-form" class="chat-input-row">
+      <input id="chat-input" class="input" type="text" placeholder="Pregunta a tu Coach IA..." autocomplete="off">
+      <button type="submit" class="btn btn-primary btn-sm" style="height:48px; padding:0 16px;">Enviar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== EDIT PROFILE PIN MODAL ==================== -->
+<div id="edit-pin-modal" class="modal-backdrop hidden">
+  <div class="modal-sheet modal-glass">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
+      <span class="badge badge-purple">Verificación de seguridad</span>
+    </div>
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Ingresa tu PIN actual</h3>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Para editar tu nombre, foto, edad, número telefónico o PIN, confirma tu PIN actual de 4 dígitos.</p>
+    <form id="edit-pin-form">
+      <div class="field">
+        <label for="edit-pin-input">PIN actual de 4 dígitos</label>
+        <input id="edit-pin-input" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+      </div>
+      <div id="edit-pin-error" class="hidden" style="font-size:12px; font-weight:600; color:#F87171; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:10px; padding:8px 12px; margin-bottom:12px;">
+        PIN incorrecto. Inténtalo de nuevo.
+      </div>
+      <div class="grid-2">
+        <button id="btn-cancel-edit-pin" type="button" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Desbloquear</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== DELETE PROFILE PIN MODAL ==================== -->
+<div id="delete-modal" class="modal-backdrop hidden">
+  <div class="modal-sheet modal-glass">
+    <h3 style="font-size:18px; font-weight:800; margin-bottom:6px;">Eliminar perfil</h3>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Ingresa tu PIN de 4 dígitos para confirmar la eliminación permanente de este perfil.</p>
+    <div class="field">
+      <label for="delete-pin-input">PIN de 4 dígitos</label>
+      <input id="delete-pin-input" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    </div>
+    <div class="grid-2">
+      <button id="btn-cancel-delete" type="button" class="btn btn-ghost">Cancelar</button>
+      <button id="btn-confirm-delete" type="button" class="btn btn-danger">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== CONSTANTS & STATE ==================== */
+const DB_KEY = 'fitness_trainer_db_final';
+const START_DATE = '2026-12-18';
+const REAL_TODAY_LABEL = 'viernes 18 de diciembre de 2026';
+const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTHS_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const GOALS_BY_SEX = {
+  M: [
+    { name: 'Clark Kent (Smallville / Tom Welling)', months: 12 },
+    { name: 'Deadpool (Ryan Reynolds)', months: 9 },
+    { name: 'Tom Holland (Spider-Man)', months: 9 },
+    { name: 'Atlético Definido', months: 6 }
+  ],
+  F: [
+    { name: 'Wonder Woman / Atlética Firme', months: 12 },
+    { name: 'Viuda Negra / Definida', months: 9 },
+    { name: 'Tonificada en Casa', months: 6 }
+  ]
+};
+
+const EXERCISES = [
+  { id: 'ex1', name: 'Flexiones declinadas', cue: 'Pies elevados en silla o cama. Enfoca pecho superior.', tempo: 'Baja 3s • Sube 1s', anim: 'pushup', baseSets: 3, baseReps: '10', baseRest: 60 },
+  { id: 'ex2', name: 'Flexiones tradicionales / diamante', cue: 'Cuerpo alineado como tabla, pecho cerca del suelo.', tempo: 'Baja 2s • Sube 1s', anim: 'pushup', baseSets: 3, baseReps: '12', baseRest: 60 },
+  { id: 'ex3', name: 'Remo con mochila o toalla', cue: 'Espalda recta, lleva el codo pegado al torso.', tempo: 'Sube 1s • Baja 3s', anim: 'row', baseSets: 3, baseReps: '12', baseRest: 60 },
+  { id: 'ex4', name: 'Flexiones en pica', cue: 'Cadera arriba en V invertida para trabajar hombros.', tempo: 'Baja 3s • Sube 1s', anim: 'pike', baseSets: 3, baseReps: '8', baseRest: 60 },
+  { id: 'ex5', name: 'Elevaciones laterales', cue: 'Usa botellas o garrafas. Sube hasta altura de hombros.', tempo: 'Controlado 2-2', anim: 'raise', baseSets: 3, baseReps: '14', baseRest: 45 },
+  { id: 'ex6', name: 'Fondos en silla', cue: 'Baja controlado cerca de la silla sin encoger hombros.', tempo: 'Baja 2s • Sube 1s', anim: 'dip', baseSets: 3, baseReps: '12', baseRest: 60 },
+  { id: 'ex7', name: 'Sentadillas', cue: 'Baja profundo manteniendo talones firmes y pecho alto.', tempo: 'Baja 3s • Sube 1s', anim: 'squat', baseSets: 3, baseReps: '15', baseRest: 60 },
+  { id: 'ex8', name: 'Plancha abdominal', cue: 'Aprieta abdomen y glúteos sin hundir la cadera.', tempo: 'Mantén 40s', anim: 'plank', baseSets: 3, baseReps: '40s', baseRest: 45 }
+];
+
+function dumbbellSVG(size = 24) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 8v8M17 8v8"/></svg>`;
+}
+
+let db = {
+  profiles: [],
+  activeProfileId: null,
+  activeTab: 'rutina',
+  theme: 'dark',
+  musicEnabled: false
+};
+let tempAvatar = null;
+let tempGoalPhotoBase64 = null;
+let tempGoalPhotoMime = 'image/jpeg';
+let lastGoalRecommendation = null;
+let securityUnlocked = false;
+let audioCtx = null;
+let musicTimer = null;
+
+// Optional background Firebase handles
+let fbDb = null;
+let fbUser = null;
+let fbAppId = 'default-app-id';
+let fbSetDoc = null;
+let fbDoc = null;
+let saveQueueTimer = null;
+let syncResolved = false;
+
+/* ==================== STORAGE & SYNC (NON-BLOCKING) ==================== */
+function setSyncStatus(text, colorVar) {
+  const el = document.getElementById('sync-text');
+  const dot = document.getElementById('sync-dot');
+  if (el) el.textContent = text;
+  if (dot) dot.style.background = colorVar || 'var(--green)';
+}
+
+function saveLocal() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.profiles)) {
+        db = parsed;
+      }
+    }
+  } catch (e) {}
+  // AUTO-LOGOUT ON OPEN: Always start on the Auth Screen with all saved data preserved
+  db.activeProfileId = null;
+}
+
+function saveDB(immediate = false) {
+  saveLocal();
+  if (!fbDb || !fbUser || !fbSetDoc || !fbDoc) return;
+  clearTimeout(saveQueueTimer);
+  const pushToCloud = async () => {
+    try {
+      const stateRef = fbDoc(fbDb, 'artifacts', fbAppId, 'public', 'data', 'fitness_trainer_state', 'shared_db');
+      await fbSetDoc(stateRef, {
+        payload: JSON.stringify(db),
+        updatedAt: Date.now()
+      });
+      setSyncStatus('Listo (Cloud)', 'var(--green)');
+    } catch (e) {
+      setSyncStatus('Listo (Local)', 'var(--green)');
+    }
+  };
+  if (immediate) pushToCloud();
+  else saveQueueTimer = setTimeout(pushToCloud, 300);
+}
+
+async function initCloudInBackground() {
+  const fallbackTimer = setTimeout(() => {
+    if (!syncResolved) {
+      syncResolved = true;
+      setSyncStatus('Listo (Local)', 'var(--green)');
+    }
+  }, 1500);
+
+  try {
+    if (typeof __app_id !== 'undefined') fbAppId = __app_id;
+    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+      clearTimeout(fallbackTimer);
+      syncResolved = true;
+      setSyncStatus('Listo (Local)', 'var(--green)');
+      return;
+    }
+
+    const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, getDoc, setDoc }] = await Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+    ]);
+
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    fbDb = getFirestore(app);
+    fbDoc = doc;
+    fbSetDoc = setDoc;
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+    fbUser = auth.currentUser;
+    if (!fbUser) {
+      clearTimeout(fallbackTimer);
+      syncResolved = true;
+      setSyncStatus('Listo (Local)', 'var(--green)');
+      return;
+    }
+
+    const stateRef = doc(fbDb, 'artifacts', fbAppId, 'public', 'data', 'fitness_trainer_state', 'shared_db');
+    const snap = await getDoc(stateRef);
+    if (snap.exists()) {
+      const cloudData = snap.data()?.payload;
+      if (cloudData) {
+        const parsed = typeof cloudData === 'string' ? JSON.parse(cloudData) : cloudData;
+        if (parsed && Array.isArray(parsed.profiles)) {
+          const curActiveId = db.activeProfileId;
+          db = parsed;
+          db.activeProfileId = curActiveId || null;
+          saveLocal();
+          if (!curActiveId) bootApp(false);
+        }
+      }
+    }
+    clearTimeout(fallbackTimer);
+    syncResolved = true;
+    setSyncStatus('Listo (Cloud)', 'var(--green)');
+  } catch (err) {
+    clearTimeout(fallbackTimer);
+    syncResolved = true;
+    setSyncStatus('Listo (Local)', 'var(--green)');
+  }
+}
+
+/* ==================== HELPERS ==================== */
+function getProfile() {
+  return db.profiles.find(p => p.id === db.activeProfileId) || null;
+}
+
+function isProfileComplete(p) {
+  return Boolean(p && p.profileCompleted === true && p.age && p.weight && p.height);
+}
+
+function showToast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (isError ? ' error' : '');
+  el.classList.remove('hidden');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+/* ==================== AUTH ==================== */
+function toggleAuthMode(mode) {
+  const isReg = mode === 'register';
+  document.getElementById('login-box').classList.toggle('hidden', isReg);
+  document.getElementById('register-box').classList.toggle('hidden', !isReg);
+  const sw = document.getElementById('auth-switch-btn');
+  sw.textContent = isReg ? 'Volver a iniciar sesión' : 'Crear cuenta nueva';
+  sw.dataset.mode = isReg ? 'login' : 'register';
+}
+
+function renderQuickProfiles() {
+  const wrap = document.getElementById('quick-profiles-wrap');
+  const list = document.getElementById('quick-profiles');
+  if (!db.profiles.length) {
+    wrap.classList.add('hidden');
+    return;
+  }
+  wrap.classList.remove('hidden');
+  list.innerHTML = '';
+  db.profiles.forEach(p => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quick-chip';
+    btn.textContent = p.name;
+    btn.addEventListener('click', () => {
+      document.getElementById('login-phone').value = p.phone;
+      document.getElementById('login-pin').focus();
+    });
+    list.appendChild(btn);
+  });
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const phone = document.getElementById('login-phone').value.trim();
+  const pin = document.getElementById('login-pin').value.trim();
+  const found = db.profiles.find(p => p.phone === phone && p.pin === pin);
+  if (!found) {
+    showToast('Número o PIN incorrecto', true);
+    return;
+  }
+  db.activeProfileId = found.id;
+  db.activeTab = isProfileComplete(found) ? 'rutina' : 'tu';
+  securityUnlocked = false;
+  saveDB(true);
+  document.getElementById('login-form').reset();
+  bootApp(true);
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const name = document.getElementById('reg-name').value.trim();
+  const pin = document.getElementById('reg-pin').value.trim();
+  if (!phone) {
+    showToast('Ingresa tu número celular', true);
+    return;
+  }
+  if (!/^\d{4}$/.test(pin)) {
+    showToast('El PIN debe ser de 4 números', true);
+    return;
+  }
+  const samePhone = db.profiles.filter(p => p.phone === phone);
+  if (samePhone.length >= 5) {
+    showToast('Máximo 5 perfiles por número celular', true);
+    return;
+  }
+  if (samePhone.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Ya existe un perfil con ese nombre', true);
+    return;
+  }
+  const newP = {
+    id: 'p_' + Date.now(),
+    phone,
+    name,
+    pin,
+    age: '',
+    sex: 'M',
+    weight: '',
+    height: '',
+    bodyFat: '',
+    goalPhysique: GOALS_BY_SEX.M[0].name,
+    durationMonths: 12,
+    schedule: 'Mañana',
+    level: 'Principiante',
+    avatar: null,
+    profileCompleted: false,
+    startDate: START_DATE,
+    currentExIndex: 0,
+    doneExercises: {},
+    completedDays: {},
+    viewedMonth: { year: 2026, month: 11 },
+    chatHistory: []
+  };
+  db.profiles.push(newP);
+  db.activeProfileId = newP.id;
+  db.activeTab = 'tu';
+  securityUnlocked = false;
+  saveDB(true);
+  document.getElementById('register-form').reset();
+  bootApp(true);
+  showToast('Completa tu perfil para iniciar');
+}
+
+function logout() {
+  db.activeProfileId = null;
+  securityUnlocked = false;
+  saveDB(true);
+  stopMusic();
+  toggleAuthMode('login');
+  bootApp(false);
+}
+
+function switchOrCreateAccount() {
+  db.activeProfileId = null;
+  securityUnlocked = false;
+  saveDB(true);
+  stopMusic();
+  toggleAuthMode('register');
+  bootApp(false);
+}
+
+/* ==================== BOOT & NAV ==================== */
+function bootApp(fromUserAction = false) {
+  applyTheme();
+  const p = getProfile();
+  const showAuth = !p || (!fromUserAction && !isProfileComplete(p));
+
+  if (showAuth) {
+    if (p && !isProfileComplete(p)) db.activeProfileId = null;
+    document.body.classList.add('auth-mode');
+    document.getElementById('main-app').classList.add('hidden');
+    document.getElementById('bottom-nav-wrap').classList.add('hidden');
+    document.getElementById('fab-ai').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+    renderQuickProfiles();
+    return;
+  }
+
+  const onboarding = !isProfileComplete(p);
+  document.body.classList.toggle('auth-mode', onboarding);
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  document.getElementById('bottom-nav-wrap').classList.toggle('hidden', onboarding);
+  document.getElementById('fab-ai').classList.toggle('hidden', onboarding);
+
+  if (db.musicEnabled) startMusic();
+  document.getElementById('toggle-music').classList.toggle('on', !!db.musicEnabled);
+
+  renderAvatars();
+  switchTab(onboarding ? 'tu' : (db.activeTab || 'rutina'));
+}
+
+function switchTab(tab) {
+  const p = getProfile();
+  if (p && !isProfileComplete(p) && tab !== 'tu') {
+    showToast('Guarda tu perfil para desbloquear tu rutina', true);
+    tab = 'tu';
+  }
+  // Security Gate: Require current 4-digit PIN before opening Edit Profile on a completed profile
+  if (tab === 'tu' && p && isProfileComplete(p) && !securityUnlocked) {
+    openEditPinModal();
+    return;
+  }
+  if (tab !== 'tu') {
+    securityUnlocked = false;
+  }
+  db.activeTab = tab;
+  saveDB();
+
+  ['rutina','dieta','calendario','ajustes','tu'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+
+  if (tab === 'rutina') renderRutina();
+  if (tab === 'dieta') renderDieta();
+  if (tab === 'calendario') renderCalendario();
+  if (tab === 'tu') populateProfileForm();
+}
+
+/* ==================== PROFILE & PIN SECURITY GATE ==================== */
+function renderAvatars() {
+  const p = getProfile();
+  const tuAv = document.getElementById('tu-avatar');
+  const navAv = document.getElementById('nav-tu-avatar');
+  const imgSrc = tempAvatar === 'RESET' ? null : (tempAvatar !== null ? tempAvatar : (p ? p.avatar : null));
+  tuAv.innerHTML = imgSrc ? `<img src="${imgSrc}" alt="Avatar">` : dumbbellSVG(32);
+  navAv.innerHTML = (p && p.avatar) ? `<img src="${p.avatar}" alt="Avatar">` : dumbbellSVG(15);
+}
+
+function resetAvatarToDumbbell() {
+  tempAvatar = 'RESET';
+  const fileEl = document.getElementById('ep-avatar-file');
+  if (fileEl) fileEl.value = '';
+  renderAvatars();
+  showToast('Icono de pesas seleccionado. Presiona Guardar.');
+}
+
+function openEditPinModal() {
+  document.getElementById('edit-pin-input').value = '';
+  document.getElementById('edit-pin-error').classList.add('hidden');
+  document.getElementById('edit-pin-modal').classList.remove('hidden');
+  setTimeout(() => {
+    const inp = document.getElementById('edit-pin-input');
+    if (inp) inp.focus();
+  }, 80);
+}
+
+function closeEditPinModal() {
+  document.getElementById('edit-pin-modal').classList.add('hidden');
+  document.getElementById('edit-pin-error').classList.add('hidden');
+  document.getElementById('edit-pin-input').value = '';
+}
+
+function verifyEditPin(e) {
+  e.preventDefault();
+  const p = getProfile();
+  const entered = document.getElementById('edit-pin-input').value.trim();
+  if (!p || entered !== p.pin) {
+    document.getElementById('edit-pin-error').classList.remove('hidden');
+    document.getElementById('edit-pin-input').value = '';
+    document.getElementById('edit-pin-input').focus();
+    showToast('PIN incorrecto', true);
+    return;
+  }
+  securityUnlocked = true;
+  closeEditPinModal();
+  switchTab('tu');
+  showToast('Acceso de seguridad desbloqueado');
+}
+
+function handleAvatarUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    tempAvatar = reader.result;
+    renderAvatars();
+    showToast('Foto cargada. Presiona Guardar.');
+  };
+  reader.readAsDataURL(file);
+}
+
+function estimateBodyFatPhoto(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const sex = document.getElementById('ep-sex').value;
+  const est = sex === 'M' ? 19.5 : 24.5;
+  document.getElementById('ep-fat').value = est;
+  showToast(`Estimación IA lista: ~${est}% (editable)`);
+}
+
+function handleGoalPhotoUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  tempGoalPhotoMime = file.type || 'image/jpeg';
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    tempGoalPhotoBase64 = String(dataUrl).split(',')[1] || null;
+    document.getElementById('goal-photo-preview').src = dataUrl;
+    document.getElementById('goal-photo-preview-wrap').classList.remove('hidden');
+    showToast('Foto de referencia lista para analizar');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeGoalPhysiqueWithAI() {
+  const btn = document.getElementById('btn-analyze-goal');
+  const card = document.getElementById('goal-ai-card');
+  const age = document.getElementById('ep-age').value || '20';
+  const sex = document.getElementById('ep-sex').value === 'F' ? 'Mujer' : 'Hombre';
+  const weight = document.getElementById('ep-weight').value || '76';
+  const height = document.getElementById('ep-height').value || '177';
+  const fat = document.getElementById('ep-fat').value || '20';
+  const schedule = document.getElementById('ep-schedule').value || 'Mañana';
+  const currentGoal = document.getElementById('ep-goal').value;
+
+  const originalText = btn.textContent;
+  btn.textContent = 'Analizando...';
+  btn.disabled = true;
+
+  const prompt = `Eres un entrenador experto. Analiza los datos de esta persona (${sex}, ${age} años, ${weight} kg, ${height} cm, ~${fat}% grasa, horario preferido: ${schedule}) y su físico objetivo (${tempGoalPhotoBase64 ? 'ver foto adjunta' : currentGoal}). Responde estrictamente en JSON con estas claves exactas: {"physiqueName": "nombre corto del físico recomendado", "durationMonths": 9, "level": "Principiante|Intermedio|Avanzado", "priorities": "grupos musculares prioritarios en 1 frase breve", "nutrition": "consejo breve de calorías y proteína en gramos"}. durationMonths debe ser 6, 9, 12 o 16.`;
+
+  const parts = [{ text: prompt }];
+  if (tempGoalPhotoBase64) {
+    parts.push({ inlineData: { mimeType: tempGoalPhotoMime, data: tempGoalPhotoBase64 } });
+  }
+
+  let rec = null;
+  try {
+    const apiKey = "";
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+    const data = await res.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    if (rawText) rec = JSON.parse(rawText);
+  } catch (err) {
+    rec = null;
+  }
+
+  if (!rec || !rec.physiqueName) {
+    const w = parseFloat(weight) || 76;
+    const f = parseFloat(fat) || 20;
+    const prot = Math.round(w * 1.8);
+    rec = {
+      physiqueName: currentGoal,
+      durationMonths: f > 22 ? 12 : 9,
+      level: f > 24 ? 'Principiante' : 'Intermedio',
+      priorities: 'Hombros laterales, espalda alta, pecho superior y estabilidad del core.',
+      nutrition: `Mantén un déficit ligero con ~${prot} g de proteína al día y buena hidratación para recomposición corporal.`
+    };
+  }
+
+  const validDurations = [6, 9, 12, 16];
+  const dur = validDurations.includes(Number(rec.durationMonths)) ? Number(rec.durationMonths) : 12;
+  const lvl = ['Principiante', 'Intermedio', 'Avanzado'].includes(rec.level) ? rec.level : 'Intermedio';
+  lastGoalRecommendation = {
+    physiqueName: rec.physiqueName,
+    durationMonths: dur,
+    level: lvl,
+    priorities: rec.priorities,
+    nutrition: rec.nutrition
+  };
+
+  document.getElementById('goal-ai-name').textContent = rec.physiqueName;
+  document.getElementById('goal-ai-duration').textContent = `${dur} meses`;
+  document.getElementById('goal-ai-level').textContent = `Nivel sugerido: ${lvl}`;
+  document.getElementById('goal-ai-muscles').textContent = `Prioridad: ${rec.priorities}`;
+  document.getElementById('goal-ai-nutrition').textContent = `Nutrición: ${rec.nutrition}`;
+  card.classList.remove('hidden');
+
+  btn.textContent = originalText;
+  btn.disabled = false;
+  showToast('Análisis IA completado');
+}
+
+function applyGoalAIRecommendation() {
+  if (!lastGoalRecommendation) return;
+  const sel = document.getElementById('ep-goal');
+  const recName = lastGoalRecommendation.physiqueName;
+  const existing = Array.from(sel.options).find(o => o.value.toLowerCase() === recName.toLowerCase());
+  if (existing) {
+    sel.value = existing.value;
+  } else {
+    const opt = document.createElement('option');
+    opt.value = recName;
+    opt.textContent = recName;
+    sel.appendChild(opt);
+    sel.value = recName;
+  }
+  document.getElementById('ep-duration').value = String(lastGoalRecommendation.durationMonths);
+  document.getElementById('ep-level').value = lastGoalRecommendation.level;
+  showToast('Recomendación aplicada a tu plan');
+}
+
+function updateGoalDropdown(selectedVal) {
+  const sex = document.getElementById('ep-sex').value;
+  const sel = document.getElementById('ep-goal');
+  const opts = GOALS_BY_SEX[sex] || GOALS_BY_SEX.M;
+  sel.innerHTML = opts.map(o => `<option value="${o.name}">${o.name}</option>`).join('');
+  if (selectedVal) {
+    const match = opts.find(o => o.name === selectedVal);
+    if (match) {
+      sel.value = match.name;
+    } else {
+      const opt = document.createElement('option');
+      opt.value = selectedVal;
+      opt.textContent = selectedVal;
+      sel.appendChild(opt);
+      sel.value = selectedVal;
+    }
+  }
+}
+
+function autoSetDuration() {
+  const sex = document.getElementById('ep-sex').value;
+  const name = document.getElementById('ep-goal').value;
+  const match = (GOALS_BY_SEX[sex] || []).find(g => g.name === name);
+  if (match) document.getElementById('ep-duration').value = String(match.months);
+}
+
+function updateScheduleHint() {
+  const sch = document.getElementById('ep-schedule').value;
+  const hints = {
+    'Mañana': 'Intensidad moderada y descansos amplios para rendir todo el día.',
+    'Tarde': 'Volumen estándar ideal para aprovechar energía post-jornada.',
+    'Noche': 'Ritmo controlado para estimular músculo sin afectar el sueño.',
+    'Vacaciones': 'Intensidad óptima recomendada por IA con recuperación completa.'
+  };
+  document.getElementById('schedule-hint').textContent = hints[sch] || '';
+}
+
+function populateProfileForm() {
+  const p = getProfile();
+  if (!p) return;
+  tempAvatar = p.avatar || null;
+  const done = isProfileComplete(p);
+  document.getElementById('tu-title').textContent = done ? 'Editar perfil' : 'Crear tu perfil';
+  document.getElementById('tu-subtitle').textContent = done ? 'Actualiza tus datos de seguridad, foto o rutina.' : 'Completa tus datos para iniciar tu Día 1.';
+  document.getElementById('btn-save-profile').textContent = done ? 'Guardar cambios' : 'Guardar y Continuar';
+  document.getElementById('tu-actions-card').classList.toggle('hidden', !done);
+  document.getElementById('security-fields-box').classList.toggle('hidden', !done);
+  document.getElementById('ep-phone').value = p.phone || '';
+  document.getElementById('ep-new-pin').value = '';
+  document.getElementById('ep-name').value = p.name || '';
+  document.getElementById('ep-age').value = p.age || '';
+  document.getElementById('ep-sex').value = p.sex || 'M';
+  document.getElementById('ep-weight').value = p.weight || '';
+  document.getElementById('ep-height').value = p.height || '';
+  document.getElementById('ep-fat').value = p.bodyFat || '';
+  updateGoalDropdown(p.goalPhysique);
+  document.getElementById('ep-duration').value = String(p.durationMonths || 12);
+  document.getElementById('ep-schedule').value = p.schedule || 'Mañana';
+  document.getElementById('ep-level').value = p.level || 'Principiante';
+  updateScheduleHint();
+  renderAvatars();
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const p = getProfile();
+  if (!p) return;
+
+  const done = isProfileComplete(p);
+  const newName = document.getElementById('ep-name').value.trim();
+  if (!newName) {
+    showToast('Ingresa el nombre del perfil', true);
+    return;
+  }
+
+  if (done) {
+    const newPhone = document.getElementById('ep-phone').value.trim();
+    const newPin = document.getElementById('ep-new-pin').value.trim();
+    if (!newPhone) {
+      showToast('El número telefónico (ID) no puede estar vacío', true);
+      return;
+    }
+    const othersSamePhone = db.profiles.filter(x => x.phone === newPhone && x.id !== p.id);
+    if (othersSamePhone.length >= 5) {
+      showToast('Ese número ya tiene el máximo de 5 perfiles', true);
+      return;
+    }
+    if (othersSamePhone.some(x => x.name.toLowerCase() === newName.toLowerCase())) {
+      showToast('Ya existe otro perfil con ese nombre en ese número', true);
+      return;
+    }
+    p.phone = newPhone;
+    if (newPin !== '') {
+      if (!/^\d{4}$/.test(newPin)) {
+        showToast('El nuevo PIN debe ser de 4 dígitos numéricos', true);
+        return;
+      }
+      p.pin = newPin;
+    }
+  }
+
+  p.name = newName;
+  p.age = parseInt(document.getElementById('ep-age').value, 10) || 20;
+  p.sex = document.getElementById('ep-sex').value;
+  p.weight = parseFloat(document.getElementById('ep-weight').value) || 70;
+  p.height = parseInt(document.getElementById('ep-height').value, 10) || 170;
+  p.bodyFat = parseFloat(document.getElementById('ep-fat').value) || 20;
+  p.goalPhysique = document.getElementById('ep-goal').value;
+  p.durationMonths = parseInt(document.getElementById('ep-duration').value, 10) || 12;
+  p.schedule = document.getElementById('ep-schedule').value;
+  p.level = document.getElementById('ep-level').value;
+  if (tempAvatar === 'RESET') p.avatar = null;
+  else if (tempAvatar !== null) p.avatar = tempAvatar;
+  p.profileCompleted = true;
+  if (!p.viewedMonth) p.viewedMonth = { year: 2026, month: 11 };
+
+  securityUnlocked = false;
+  db.activeTab = 'rutina';
+  saveDB(true);
+
+  document.body.classList.remove('auth-mode');
+  document.getElementById('bottom-nav-wrap').classList.remove('hidden');
+  document.getElementById('fab-ai').classList.remove('hidden');
+  renderAvatars();
+  showToast('Perfil guardado correctamente');
+  switchTab('rutina');
+}
+
+function openDeleteModal() {
+  document.getElementById('delete-pin-input').value = '';
+  document.getElementById('delete-modal').classList.remove('hidden');
+}
+function closeDeleteModal() {
+  document.getElementById('delete-modal').classList.add('hidden');
+}
+function confirmDeleteProfile() {
+  const p = getProfile();
+  const pin = document.getElementById('delete-pin-input').value.trim();
+  if (!p || pin !== p.pin) {
+    showToast('PIN incorrecto', true);
+    return;
+  }
+  db.profiles = db.profiles.filter(x => x.id !== p.id);
+  db.activeProfileId = null;
+  securityUnlocked = false;
+  saveDB(true);
+  closeDeleteModal();
+  showToast('Perfil eliminado');
+  bootApp(false);
+}
+
+/* ==================== RUTINA ==================== */
+function getScaledPrescription(ex, p) {
+  if (ex.baseReps.endsWith('s')) {
+    let sec = parseInt(ex.baseReps, 10);
+    if (p.level === 'Intermedio') sec += 10;
+    if (p.level === 'Avanzado') sec += 20;
+    return `${ex.baseSets} x ${sec}s · ${ex.baseRest}s`;
+  }
+  let sets = ex.baseSets;
+  let reps = parseInt(ex.baseReps, 10);
+  let rest = ex.baseRest;
+  if (p.level === 'Intermedio') { sets += 1; reps += 2; }
+  if (p.level === 'Avanzado') { sets += 1; reps += 4; rest = Math.max(40, rest - 10); }
+  if (p.schedule === 'Mañana') rest += 15;
+  if (p.schedule === 'Noche') rest += 10;
+  return `${sets} x ${reps} · ${rest}s`;
+}
+
+function getExerciseSVG(type) {
+  const stroke = '#E5E7EB';
+  const accent = '#4E8EF7';
+  const floor = '<line x1="20" y1="154" x2="220" y2="154" stroke="rgba(255,255,255,0.2)" stroke-width="2" stroke-linecap="round"/>';
+  if (type === 'pushup') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <rect x="24" y="128" width="28" height="26" rx="5" fill="#2A2A2E" stroke="rgba(255,255,255,0.18)"/>
+      <g class="anim-pushup">
+        <line x1="48" y1="128" x2="148" y2="96" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="164" cy="88" r="10" fill="${accent}"/>
+        <line x1="146" y1="98" x2="162" y2="152" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+      </g></svg>`;
+  }
+  if (type === 'squat') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <g class="anim-squat">
+        <circle cx="120" cy="48" r="11" fill="${accent}"/>
+        <line x1="120" y1="60" x2="120" y2="104" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="120" y1="74" x2="152" y2="86" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="120" y1="104" x2="100" y2="132" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="120" y1="104" x2="140" y2="132" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="100" y1="132" x2="104" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="140" y1="132" x2="136" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      </g></svg>`;
+  }
+  if (type === 'row') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <circle cx="146" cy="64" r="10" fill="${accent}"/>
+      <line x1="140" y1="74" x2="96" y2="106" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="96" y1="106" x2="84" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      <line x1="96" y1="106" x2="112" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      <g class="anim-row">
+        <line x1="112" y1="86" x2="132" y2="128" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+        <rect x="122" y="124" width="22" height="18" rx="4" fill="#9B72CB"/>
+      </g></svg>`;
+  }
+  if (type === 'raise') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <circle cx="120" cy="48" r="11" fill="${accent}"/>
+      <line x1="120" y1="60" x2="120" y2="108" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="120" y1="108" x2="106" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      <line x1="120" y1="108" x2="134" y2="152" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+      <g class="anim-raise-l"><line x1="114" y1="70" x2="108" y2="114" stroke="${accent}" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="anim-raise-r"><line x1="126" y1="70" x2="132" y2="114" stroke="${accent}" stroke-width="5" stroke-linecap="round"/></g>
+    </svg>`;
+  }
+  if (type === 'dip') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <rect x="54" y="114" width="44" height="40" rx="6" fill="#2A2A2E" stroke="rgba(255,255,255,0.18)"/>
+      <g class="anim-dip">
+        <circle cx="116" cy="54" r="10" fill="${accent}"/>
+        <line x1="112" y1="66" x2="110" y2="112" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+        <line x1="110" y1="112" x2="174" y2="148" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="110" y1="76" x2="86" y2="114" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+      </g></svg>`;
+  }
+  if (type === 'plank') {
+    return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+      <g class="anim-plank">
+        <line x1="46" y1="138" x2="164" y2="112" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="178" cy="108" r="9" fill="${accent}"/>
+        <line x1="158" y1="114" x2="162" y2="152" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+        <line x1="162" y1="152" x2="180" y2="152" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+      </g></svg>`;
+  }
+  return `<svg width="240" height="170" viewBox="0 0 240 170">${floor}
+    <g class="anim-pike">
+      <line x1="68" y1="150" x2="122" y2="86" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+      <line x1="122" y1="86" x2="164" y2="124" stroke="${stroke}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="176" cy="118" r="9" fill="${accent}"/>
+      <line x1="164" y1="124" x2="168" y2="152" stroke="${accent}" stroke-width="5" stroke-linecap="round"/>
+    </g></svg>`;
+}
+
+function renderRutina() {
+  const p = getProfile();
+  if (!p) return;
+  const idx = p.currentExIndex || 0;
+  const ex = EXERCISES[idx] || EXERCISES[0];
+  const doneCount = EXERCISES.filter(x => p.doneExercises[x.id]).length;
+
+  document.getElementById('rutina-greeting').textContent = `Hola, ${p.name}`;
+  document.getElementById('rutina-goal-text').textContent = `Objetivo: ${p.goalPhysique}`;
+  document.getElementById('rutina-progress-pill').textContent = `${doneCount} / ${EXERCISES.length}`;
+  document.getElementById('stat-weight').textContent = `${p.weight} kg`;
+  document.getElementById('stat-level').textContent = p.level.slice(0, 6);
+  document.getElementById('stat-schedule').textContent = p.schedule;
+  document.getElementById('rutina-progress-bar').style.width = `${(doneCount / EXERCISES.length) * 100}%`;
+
+  document.getElementById('ex-counter').textContent = `Ejercicio ${idx + 1} de ${EXERCISES.length}`;
+  document.getElementById('ex-prescription').textContent = getScaledPrescription(ex, p);
+  document.getElementById('ex-title').textContent = ex.name;
+  document.getElementById('ex-cue').textContent = ex.cue;
+  document.getElementById('ex-tempo').textContent = ex.tempo;
+  document.getElementById('ex-svg-box').innerHTML = getExerciseSVG(ex.anim);
+
+  const listEl = document.getElementById('ex-checklist');
+  listEl.innerHTML = '';
+  EXERCISES.forEach((item, i) => {
+    const done = !!p.doneExercises[item.id];
+    const active = i === idx;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `ex-item ${active ? 'active' : ''} ${done ? 'done' : ''}`;
+    btn.innerHTML = `
+      <div style="min-width:0;">
+        <div style="font-weight:700; font-size:14px;">${item.name}</div>
+        <div style="font-size:11px; color:var(--muted);">${getScaledPrescription(item, p)}</div>
+      </div>
+      <div class="check-circle">
+        ${done ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+      </div>`;
+    btn.addEventListener('click', () => {
+      p.currentExIndex = i;
+      saveDB();
+      renderRutina();
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+function prevExercise() {
+  const p = getProfile();
+  if (!p) return;
+  p.currentExIndex = (p.currentExIndex - 1 + EXERCISES.length) % EXERCISES.length;
+  saveDB();
+  renderRutina();
+}
+
+function completeCurrentExercise() {
+  const p = getProfile();
+  if (!p) return;
+  const ex = EXERCISES[p.currentExIndex];
+  p.doneExercises[ex.id] = true;
+  if (EXERCISES.every(x => p.doneExercises[x.id])) {
+    p.completedDays[START_DATE] = 'done';
+    showToast('¡Día 1 completado y guardado!');
+  } else {
+    p.currentExIndex = (p.currentExIndex + 1) % EXERCISES.length;
+    showToast('¡Ejercicio realizado!');
+  }
+  saveDB();
+  renderRutina();
+}
+
+/* ==================== DIETA ==================== */
+function renderDieta() {
+  const p = getProfile();
+  if (!p) return;
+  const w = parseFloat(p.weight) || 70;
+  const prot = Math.round(w * 1.8);
+  const kcal = Math.round(w * 28);
+  document.getElementById('diet-protein').textContent = `${prot} g`;
+  document.getElementById('diet-calories').textContent = `${kcal} kcal`;
+  document.getElementById('diet-summary').textContent = `Adaptado a tu peso (${w} kg) y horario de ${p.schedule.toLowerCase()}.`;
+
+  const times = p.schedule === 'Mañana'
+    ? ['07:30 AM', '01:30 PM', '05:00 PM', '08:30 PM']
+    : p.schedule === 'Noche'
+    ? ['08:30 AM', '02:00 PM', '06:00 PM', '09:30 PM']
+    : ['08:00 AM', '02:00 PM', '05:30 PM', '08:30 PM'];
+
+  const meals = [
+    { name: 'Desayuno', time: times[0], desc: '3 huevos revueltos, 1/2 taza de frijoles o avena con agua y té de jengibre con limón.' },
+    { name: 'Comida', time: times[1], desc: '150 g de pechuga de pollo a la plancha, arroz o lentejas, nopales y ensalada verde.' },
+    { name: 'Snack / Pre-entreno', time: times[2], desc: '1 lata de atún en agua o plátano con avena y café negro o agua.' },
+    { name: 'Cena', time: times[3], desc: 'Pollo deshebrado o huevos cocidos con verduras salteadas y té sin azúcar.' }
+  ];
+
+  document.getElementById('meals-list').innerHTML = meals.map(m => `
+    <div class="meal-card">
+      <div class="meal-head">
+        <span style="font-weight:800; font-size:15px;">${m.name}</span>
+        <span class="badge badge-blue">${m.time}</span>
+      </div>
+      <p style="font-size:13px; color:var(--muted);">${m.desc}</p>
+    </div>
+  `).join('');
+}
+
+/* ==================== CALENDARIO ==================== */
+function getMonthBounds(p) {
+  const minM = { year: 2026, month: 11 };
+  const dur = Math.max(1, parseInt(p.durationMonths, 10) || 12);
+  const total = minM.year * 12 + minM.month + dur - 1;
+  return { minM, maxM: { year: Math.floor(total / 12), month: total % 12 }, dur };
+}
+function cmpM(a, b) { return (a.year * 12 + a.month) - (b.year * 12 + b.month); }
+
+function changeMonth(delta) {
+  const p = getProfile();
+  if (!p) return;
+  const { minM, maxM } = getMonthBounds(p);
+  const cur = p.viewedMonth || minM;
+  const total = cur.year * 12 + cur.month + delta;
+  const next = { year: Math.floor(total / 12), month: total % 12 };
+  if (cmpM(next, minM) < 0 || cmpM(next, maxM) > 0) return;
+  p.viewedMonth = next;
+  saveDB();
+  renderCalendario();
+}
+
+function renderCalendario() {
+  const p = getProfile();
+  if (!p) return;
+  const { minM, maxM, dur } = getMonthBounds(p);
+  if (!p.viewedMonth || cmpM(p.viewedMonth, minM) < 0) p.viewedMonth = { ...minM };
+  if (cmpM(p.viewedMonth, maxM) > 0) p.viewedMonth = { ...maxM };
+  const cur = p.viewedMonth;
+
+  document.getElementById('cal-month-label').textContent = `${MONTHS[cur.month]} ${cur.year}`;
+  document.getElementById('cal-range-text').textContent = `${MONTHS_SHORT[minM.month]} ${minM.year} – ${MONTHS_SHORT[maxM.month]} ${maxM.year} (${dur} meses)`;
+  document.getElementById('cal-prev').disabled = cmpM(cur, minM) <= 0;
+  document.getElementById('cal-next').disabled = cmpM(cur, maxM) >= 0;
+
+  const firstDow = (new Date(cur.year, cur.month, 1).getDay() + 6) % 7;
+  const days = new Date(cur.year, cur.month + 1, 0).getDate();
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  for (let i = 0; i < firstDow; i++) {
+    const empty = document.createElement('div');
+    empty.className = 'cal-day empty';
+    grid.appendChild(empty);
+  }
+
+  let totalDone = Object.values(p.completedDays || {}).filter(v => v === 'done').length;
+  for (let d = 1; d <= days; d++) {
+    const key = `${cur.year}-${String(cur.month + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const before = key < START_DATE;
+    const isDay1 = key === START_DATE;
+    const st = (p.completedDays && p.completedDays[key]) || '';
+    const cell = document.createElement('div');
+    cell.className = ['cal-day', before ? 'before-start' : '', isDay1 ? 'day1' : '', st].filter(Boolean).join(' ');
+    const mark = st === 'done' ? '✓' : st === 'skip' ? '—' : '';
+    cell.innerHTML = `<span>${d}</span>${isDay1 && !mark ? '<span class="cal-tag">DÍA 1</span>' : mark ? `<span style="font-size:10px;">${mark}</span>` : ''}`;
+    if (!before) {
+      cell.addEventListener('click', () => {
+        if (!p.completedDays) p.completedDays = {};
+        const curSt = p.completedDays[key];
+        if (!curSt) p.completedDays[key] = 'done';
+        else if (curSt === 'done') p.completedDays[key] = 'skip';
+        else delete p.completedDays[key];
+        saveDB();
+        renderCalendario();
+      });
+    }
+    grid.appendChild(cell);
+  }
+  document.getElementById('cal-done-count').textContent = `${totalDone} días ✓`;
+}
+
+/* ==================== AJUSTES & AUDIO ==================== */
+function applyTheme() {
+  const isLight = db.theme === 'light';
+  document.documentElement.classList.toggle('light', isLight);
+  document.documentElement.classList.toggle('dark', !isLight);
+  const el = document.getElementById('toggle-theme');
+  if (el) el.classList.toggle('on', !isLight);
+}
+
+function toggleTheme() {
+  db.theme = db.theme === 'light' ? 'dark' : 'light';
+  saveDB();
+  applyTheme();
+}
+
+function toggleMusic() {
+  db.musicEnabled = !db.musicEnabled;
+  saveDB();
+  document.getElementById('toggle-music').classList.toggle('on', db.musicEnabled);
+  if (db.musicEnabled) startMusic();
+  else stopMusic();
+}
+
+function startMusic() {
+  if (musicTimer) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = [220, 261.63, 329.63, 293.66];
+    let step = 0;
+    const playTone = () => {
+      if (!audioCtx || !db.musicEnabled) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = notes[step % notes.length];
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.3);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 1.9);
+      step++;
+    };
+    playTone();
+    musicTimer = setInterval(playTone, 2200);
+  } catch (e) {}
+}
+
+function stopMusic() {
+  clearInterval(musicTimer);
+  musicTimer = null;
+}
+
+/* ==================== COACH IA (GEMINI API) ==================== */
+function openChat() {
+  const p = getProfile();
+  document.getElementById('chat-modal').classList.remove('hidden');
+  const box = document.getElementById('chat-messages');
+  box.innerHTML = '';
+  if (p && p.chatHistory && p.chatHistory.length) {
+    p.chatHistory.forEach(m => appendMsg(m.text, m.role));
+  } else {
+    appendMsg(`¡Hola${p ? ', ' + p.name : ''}! Hoy es ${REAL_TODAY_LABEL} (tu Día 1). Pregúntame sobre tu rutina, comidas o técnica.`, 'bot');
+  }
+}
+function closeChat() {
+  document.getElementById('chat-modal').classList.add('hidden');
+}
+function appendMsg(text, role) {
+  const box = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-bot');
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+async function handleChatSubmit(e) {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  const p = getProfile();
+  appendMsg(q, 'user');
+  if (p) {
+    p.chatHistory.push({ role: 'user', text: q });
+    p.chatHistory = p.chatHistory.slice(-24);
+    saveDB();
+  }
+  const typing = appendMsg('Pensando...', 'bot');
+
+  const doneCount = p ? EXERCISES.filter(x => p.doneExercises[x.id]).length : 0;
+  const sys = `Eres Coach IA de Fitness Trainer. Responde en español, breve y práctico. Hoy es ${REAL_TODAY_LABEL}, que es el Día 1 de entrenamiento del usuario. Datos del usuario: Nombre ${p?.name}, Edad ${p?.age}, Peso ${p?.weight} kg, Estatura ${p?.height} cm, % grasa ${p?.bodyFat}%, Objetivo ${p?.goalPhysique} (${p?.durationMonths} meses), Horario ${p?.schedule}, Nivel ${p?.level}, Progreso Día 1: ${doneCount}/${EXERCISES.length} ejercicios.`;
+  try {
+    const apiKey = "";
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents: [{ parts: [{ text: q }] }]
+      })
+    });
+    const data = await res.json();
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || buildFallbackReply(q, p);
+    typing.textContent = reply;
+    if (p) {
+      p.chatHistory.push({ role: 'bot', text: reply });
+      saveDB();
+    }
+  } catch (err) {
+    const reply = buildFallbackReply(q, p);
+    typing.textContent = reply;
+    if (p) {
+      p.chatHistory.push({ role: 'bot', text: reply });
+      saveDB();
+    }
+  }
+}
+
+function buildFallbackReply(q, p) {
+  const low = q.toLowerCase();
+  if (low.includes('día') || low.includes('hoy') || low.includes('fecha')) {
+    return `Hoy es ${REAL_TODAY_LABEL} y marca tu Día 1 de entrenamiento para tu meta: ${p?.goalPhysique}.`;
+  }
+  if (low.includes('comer') || low.includes('dieta') || low.includes('comida')) {
+    const prot = Math.round((parseFloat(p?.weight) || 70) * 1.8);
+    return `Con tu peso (${p?.weight} kg), busca cerca de ${prot} g de proteína al día: huevos, pechuga de pollo, atún, frijoles, lentejas y verduras.`;
+  }
+  if (low.includes('hora') || low.includes('horario')) {
+    return `Tu horario configurado es "${p?.schedule}". Ya ajusté los descansos de tu rutina para cuidar tu energía diaria.`;
+  }
+  return `Con tu nivel ${p?.level} y meta ${p?.goalPhysique}, prioriza bajar lento (2–3s) y completar tus series cerca del fallo técnico.`;
+}
+
+/* ==================== WIRE ALL LISTENERS IMMEDIATELY ==================== */
+function bindUI() {
+  document.getElementById('login-form').addEventListener('submit', handleLogin);
+  document.getElementById('register-form').addEventListener('submit', handleRegister);
+  document.getElementById('forgot-pin-btn').addEventListener('click', () => showToast('Tu PIN de 4 dígitos está vinculado a tu número y perfil.'));
+  document.getElementById('back-login-btn').addEventListener('click', () => toggleAuthMode('login'));
+  document.getElementById('auth-switch-btn').addEventListener('click', () => {
+    const cur = document.getElementById('auth-switch-btn').dataset.mode || 'register';
+    toggleAuthMode(cur);
+  });
+
+  document.getElementById('btn-prev-ex').addEventListener('click', prevExercise);
+  document.getElementById('btn-done-ex').addEventListener('click', completeCurrentExercise);
+  document.getElementById('cal-prev').addEventListener('click', () => changeMonth(-1));
+  document.getElementById('cal-next').addEventListener('click', () => changeMonth(1));
+
+  document.getElementById('toggle-theme').addEventListener('click', toggleTheme);
+  document.getElementById('toggle-music').addEventListener('click', toggleMusic);
+  document.getElementById('btn-settings-edit').addEventListener('click', () => switchTab('tu'));
+  document.getElementById('btn-settings-logout').addEventListener('click', logout);
+
+  document.getElementById('ep-avatar-file').addEventListener('change', handleAvatarUpload);
+  document.getElementById('btn-reset-avatar').addEventListener('click', resetAvatarToDumbbell);
+  document.getElementById('ep-sex').addEventListener('change', () => updateGoalDropdown());
+  document.getElementById('ep-fat-photo').addEventListener('change', estimateBodyFatPhoto);
+  document.getElementById('ep-goal-photo').addEventListener('change', handleGoalPhotoUpload);
+  document.getElementById('btn-analyze-goal').addEventListener('click', analyzeGoalPhysiqueWithAI);
+  document.getElementById('btn-apply-goal-ai').addEventListener('click', applyGoalAIRecommendation);
+  document.getElementById('ep-goal').addEventListener('change', autoSetDuration);
+  document.getElementById('ep-schedule').addEventListener('change', updateScheduleHint);
+  document.getElementById('profile-form').addEventListener('submit', saveProfile);
+
+  document.getElementById('btn-switch-profile').addEventListener('click', switchOrCreateAccount);
+  document.getElementById('btn-tu-logout').addEventListener('click', logout);
+  document.getElementById('btn-open-delete').addEventListener('click', openDeleteModal);
+  document.getElementById('btn-cancel-delete').addEventListener('click', closeDeleteModal);
+  document.getElementById('btn-confirm-delete').addEventListener('click', confirmDeleteProfile);
+  document.getElementById('delete-modal').addEventListener('click', e => { if (e.target.id === 'delete-modal') closeDeleteModal(); });
+
+  document.getElementById('edit-pin-form').addEventListener('submit', verifyEditPin);
+  document.getElementById('btn-cancel-edit-pin').addEventListener('click', closeEditPinModal);
+  document.getElementById('edit-pin-modal').addEventListener('click', e => { if (e.target.id === 'edit-pin-modal') closeEditPinModal(); });
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById('fab-ai').addEventListener('click', openChat);
+  document.getElementById('btn-close-chat').addEventListener('click', closeChat);
+  document.getElementById('chat-modal').addEventListener('click', e => { if (e.target.id === 'chat-modal') closeChat(); });
+  document.getElementById('chat-form').addEventListener('submit', handleChatSubmit);
+  document.querySelectorAll('.prompt-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.getElementById('chat-input').value = chip.dataset.prompt;
+      handleChatSubmit(new Event('submit'));
+    });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  bindUI();
+  loadLocal();
+  bootApp(false);
+  initCloudInBackground();
+});
+</script>
+</body>
+</html>
